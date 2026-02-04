@@ -10,66 +10,60 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Optional;
 
-/**
- * Domain service for querying cafeteria opening hours.
- */
+/** Domain service for querying cafeteria opening hours. */
 public class OpeningHoursService {
 
-    private final Clock clock;
+  private final Clock clock;
 
-    public OpeningHoursService(Clock clock) {
-        this.clock = clock;
+  /** Creates a service using the given clock for time queries. */
+  public OpeningHoursService(Clock clock) {
+    this.clock = clock;
+  }
+
+  /** Creates a service using the system default clock. */
+  public OpeningHoursService() {
+    this(Clock.systemDefaultZone());
+  }
+
+  /** Checks if the cafeteria is open at a specific day and time. */
+  public boolean isOpenAt(Cafeteria cafeteria, DayOfWeek day, LocalTime time) {
+    return cafeteria.getHoursForDay(day).map(hours -> hours.containsTime(time)).orElse(false);
+  }
+
+  /** Checks if the cafeteria is currently open. */
+  public boolean isOpenNow(Cafeteria cafeteria) {
+    LocalDateTime now = LocalDateTime.now(clock);
+    return isOpenAt(cafeteria, now.getDayOfWeek(), now.toLocalTime());
+  }
+
+  /**
+   * Finds the next time the cafeteria opens, starting from now. Returns empty if the cafeteria has
+   * no opening hours scheduled.
+   */
+  public Optional<LocalDateTime> getNextOpenTime(Cafeteria cafeteria) {
+    if (cafeteria.schedule().isEmpty()) {
+      return Optional.empty();
     }
 
-    public OpeningHoursService() {
-        this(Clock.systemDefaultZone());
+    LocalDateTime now = LocalDateTime.now(clock);
+    DayOfWeek today = now.getDayOfWeek();
+    LocalTime currentTime = now.toLocalTime();
+
+    // Check if still open later today
+    Optional<OpeningHours> todayHours = cafeteria.getHoursForDay(today);
+    if (todayHours.isPresent() && currentTime.isBefore(todayHours.get().opens())) {
+      return Optional.of(now.toLocalDate().atTime(todayHours.get().opens()));
     }
 
-    /**
-     * Checks if the cafeteria is open at a specific day and time.
-     */
-    public boolean isOpenAt(Cafeteria cafeteria, DayOfWeek day, LocalTime time) {
-        return cafeteria.getHoursForDay(day)
-                .map(hours -> hours.containsTime(time))
-                .orElse(false);
+    // Check the next 7 days
+    for (int daysAhead = 1; daysAhead <= 7; daysAhead++) {
+      DayOfWeek checkDay = today.plus(daysAhead);
+      Optional<OpeningHours> hours = cafeteria.getHoursForDay(checkDay);
+      if (hours.isPresent()) {
+        return Optional.of(now.toLocalDate().plusDays(daysAhead).atTime(hours.get().opens()));
+      }
     }
 
-    /**
-     * Checks if the cafeteria is currently open.
-     */
-    public boolean isOpenNow(Cafeteria cafeteria) {
-        LocalDateTime now = LocalDateTime.now(clock);
-        return isOpenAt(cafeteria, now.getDayOfWeek(), now.toLocalTime());
-    }
-
-    /**
-     * Finds the next time the cafeteria opens, starting from now.
-     * Returns empty if the cafeteria has no opening hours scheduled.
-     */
-    public Optional<LocalDateTime> getNextOpenTime(Cafeteria cafeteria) {
-        if (cafeteria.schedule().isEmpty()) {
-            return Optional.empty();
-        }
-
-        LocalDateTime now = LocalDateTime.now(clock);
-        DayOfWeek today = now.getDayOfWeek();
-        LocalTime currentTime = now.toLocalTime();
-
-        // Check if still open later today
-        Optional<OpeningHours> todayHours = cafeteria.getHoursForDay(today);
-        if (todayHours.isPresent() && currentTime.isBefore(todayHours.get().opens())) {
-            return Optional.of(now.toLocalDate().atTime(todayHours.get().opens()));
-        }
-
-        // Check the next 7 days
-        for (int daysAhead = 1; daysAhead <= 7; daysAhead++) {
-            DayOfWeek checkDay = today.plus(daysAhead);
-            Optional<OpeningHours> hours = cafeteria.getHoursForDay(checkDay);
-            if (hours.isPresent()) {
-                return Optional.of(now.toLocalDate().plusDays(daysAhead).atTime(hours.get().opens()));
-            }
-        }
-
-        return Optional.empty();
-    }
+    return Optional.empty();
+  }
 }

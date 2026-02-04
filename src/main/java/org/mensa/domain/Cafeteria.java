@@ -17,28 +17,27 @@ import java.util.Optional;
  */
 public record Cafeteria(String id, String name, List<OpeningHours> schedule) {
 
-    public Cafeteria {
-        if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("id must not be null or blank");
-        }
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("name must not be null or blank");
-        }
-        if (schedule == null) {
-            throw new IllegalArgumentException("schedule must not be null");
-        }
-        schedule = List.copyOf(schedule);
+  /** Validates fields and makes schedule defensively immutable. */
+  public Cafeteria {
+    if (id == null || id.isBlank()) {
+      throw new IllegalArgumentException("id must not be null or blank");
     }
+    if (name == null || name.isBlank()) {
+      throw new IllegalArgumentException("name must not be null or blank");
+    }
+    if (schedule == null) {
+      throw new IllegalArgumentException("schedule must not be null");
+    }
+    schedule = List.copyOf(schedule);
+  }
 
-    /**
-     * Finds the opening hours for a specific day.
-     *
-     * @param day the day to look up
-     * @return the opening hours if the cafeteria is open on that day
-     */
-    public Optional<OpeningHours> getHoursForDay(DayOfWeek day) {
-        return schedule.stream()
-                .filter(hours -> hours.day() == day)
-                .findFirst();
-    }
+  /**
+   * Finds the opening hours for a specific day.
+   *
+   * @param day the day to look up
+   * @return the opening hours if the cafeteria is open on that day
+   */
+  public Optional<OpeningHours> getHoursForDay(DayOfWeek day) {
+    return schedule.stream().filter(hours -> hours.day() == day).findFirst();
+  }
 }

@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 
 class MainTest {
 
-    @Test
-    void mainRunsWithoutException() {
-        assertDoesNotThrow(() -> Main.main(new String[]{}));
-    }
+  @Test
+  void mainRunsWithoutException() {
+    assertDoesNotThrow(() -> Main.main(new String[] {}));
+  }
 }
