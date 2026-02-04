@@ -8,3 +8,7 @@
 - Kommunikation via JSON über Java Netzwerk Sockets
 - JSON-Parsing und JSON-Generierung via moshi
 - Klassisches MVC-Pattern mit den typischen Einschraenkungen von Java Swing (anonyme Klassen fuer Controller etc.)
+- Code-Formatierung nach Google Java Format
+- Statische Checks für Codequality: Checkstyle mit standard-checks (google-java-format-Konform!)
+
+

@@ -1,6 +1,8 @@
 plugins {
     java
     application
+    checkstyle
+    id("com.diffplug.spotless") version "8.2.1"
 }
 
 group = "org.mensa"
@@ -26,6 +28,19 @@ dependencies {
 
 application {
     mainClass = "org.mensa.Main"
+}
+
+checkstyle {
+    toolVersion = "13.1.0"
+    maxWarnings = 0
+    maxErrors = 0
+}
+
+spotless {
+    java {
+        googleJavaFormat()
+        formatAnnotations()
+    }
 }
 
 tasks.test {
